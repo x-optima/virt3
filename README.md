@@ -156,12 +156,24 @@ span style="color:red">
 ## Ответ  
 <span style="color:black">
 
-1) Создаём файл index.html и переносим туда текст из задания.   
+1) Запускаем первый контейнер командой docker run -d --name centos1 -v "$(pwd)":/data centos:7 .  
+2) Запускаем аналогично второй контейнер командой docker run -d --name debian1 -v "$(pwd)":/data debian:latest  .  
+3) Подключимся к первому контейнеру docker exec -it centos1 bash  .  
+4) Не заработало, так как контейнер сentos1 завершил свою работу. Посмотрим список контейнеров, остановим и удалим контейнер centos1 и перезапустм его с параметром sleep infinity. Вот так:  docker run -d --name centos1 -v "$(pwd)":/data centos:7 sleep infinity .  
+5) Теперь подключимся и внутри контейнера создадим файл. Всё ок.
+6) Создаём файл в теккщей папке хостовой машины. 
+7) Пробуем подключиться к контейнеру debian. Видим, что он также не запущен. Запускаем его с параметром sleep infinity.  
+8) Проверим вновь созданный файл в текущей папке. Он сущестувует. Ок.    
+9) Подключаемся в контейнер debian1, просматриваем папку \/data. Видим что там содержимое текущий каталог хостовой машины  и файлы так как этта папка проброшена в контейнер \/data .    
 
 
 ![Задание 4. Скриншот 1](screenshots/scr4_1.png)  
 ![Задание 4. Скриншот 2](screenshots/scr4_2.png)  
 ![Задание 4. Скриншот 3](screenshots/scr4_3.png)  
+![Задание 4. Скриншот 4](screenshots/scr4_4.png)  
+![Задание 4. Скриншот 5](screenshots/scr4_5.png)  
+![Задание 4. Скриншот 6](screenshots/scr4_6.png)  
+![Задание 4. Скриншот 7](screenshots/scr4_7.png)  
 
 
 ## Задача 5
@@ -217,9 +229,34 @@ span style="color:red">
 ## Ответ  
 <span style="color:black">
 
-1) Создаём файл index.html и переносим туда текст из задания.   
+1) Создаём папку и файлы compose.yaml и docker-compose/yaml . Не без трудностей )))  
+2) Запускаем docker compose up -d . Получаем предупреждения и все таки запускается файл compose.yaml, потому что Docker Compose сначала ищет файлы в порядке: compose.yaml  compose.yml  docker-compose.yaml  docker-compose.yml  
+При запуске docker compose up -d без флага --file docker compose использует первый найденный файл из этого списка.
+В каталоге есть compose.yaml (Portainer) docker-compose.yaml (registry).  
+Так как compose.yaml идёт раньше в списке, он считается главным манифестом, и запустится он — сервис portainer.
+docker-compose.yaml (registry) проигнорируется при простом docker compose up -d.
+3) Отредактируем файл compose.yaml для запуска c директивой include: .  Теперь будут запускаться оба файла compose.yaml и docker-compose.yaml . Заодно поправим версию. Укажем ее в кавычках. 
+4) Запускаем docker compose up -d . 
+5) Сделаем тэг образа и пуш в registry.   
+6) Открываем страницу "https://127.0.0.1:9000" . Не открывается. Смотрим docker ps и docker logs.  Видим что контейнер Portainer запущен и слушает 9443 порт.  
+7) Открываем страницу "https://127.0.0.1:9443".   
+8) http://127.0.0.1:9000/#!/home . Выберем Stacks, Add stack и вставим текст yaml файла. Далее, Deploy the compose. Имя custom-nginx.   
+9) Переходим на http://127.0.0.1:9000/#!/2/docker/containers .  Вкладка Containers. Делаем inspect и скриншоты.  
+10) Удаляем compose.yaml . Запускаем docker compose up -d . Видим предупреждение. Оно означает следу.щее: обнаружены «осиротевшие» (orphan) контейнеры — контейнеры, которые были созданы ранее, но сейчас не описаны в оставшемся файле docker-compose.yaml. В данном случае это контейнер task5-portainer-1. Эти контейнеры продолжают работать, занимают ресурсы и могут вызывать путаницу.  
 
 
 ![Задание 5. Скриншот 1](screenshots/scr5_1.png)  
 ![Задание 5. Скриншот 2](screenshots/scr5_2.png)  
 ![Задание 5. Скриншот 3](screenshots/scr5_3.png)  
+![Задание 5. Скриншот 4](screenshots/scr5_4.png)  
+![Задание 5. Скриншот 5](screenshots/scr5_5.png)  
+![Задание 5. Скриншот 6](screenshots/scr5_6.png)  
+![Задание 5. Скриншот 7](screenshots/scr5_7.png)  
+![Задание 5. Скриншот 8](screenshots/scr5_8.png)  
+![Задание 5. Скриншот 9](screenshots/scr5_9.png)  
+![Задание 5. Скриншот 10](screenshots/scr5_10.png)  
+![Задание 5. Скриншот 13](screenshots/scr5_13.png)  
+![Задание 5. Скриншот 11](screenshots/scr5_11.png)  
+![Задание 5. Скриншот 12](screenshots/scr5_12.png)  
+
+
